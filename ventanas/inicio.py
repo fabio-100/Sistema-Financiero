@@ -1,7 +1,8 @@
 import customtkinter as ctk
 from ventanas.historial import abrir_historial
 from ventanas.reportes import abrir_reportes
-
+from ventanas.estadisticas import abrir_estadisticas
+from ventanas.configuracion import abrir_configuracion
 from logica.gestor_operaciones import GestorOperaciones
 from ventanas.operaciones import abrir_dialogo
 from componentes.atomos import crear_etiqueta
@@ -24,7 +25,7 @@ def crear_inicio(ventana, nombre):
 
     gestor = GestorOperaciones()
 
-    contenido = ctk.CTkFrame(ventana, fg_color="#F4F7FC")
+    contenido = ctk.CTkFrame(ventana, fg_color=("#F4F7FC", "#171720"), corner_radius=0)
     contenido.pack(fill="both", expand=True)
 
     contenido.grid_columnconfigure(0, weight=0)
@@ -38,7 +39,9 @@ def crear_inicio(ventana, nombre):
     contenido,
     nombre,
     comando_historial=lambda: abrir_historial(ventana, gestor),
-    comando_reportes=lambda: abrir_reportes(ventana, gestor)
+    comando_reportes=lambda: abrir_reportes(ventana, gestor),
+    comando_estadisticas=lambda: abrir_estadisticas(ventana, gestor),
+    comando_configuracion=lambda: abrir_configuracion(ventana, nombre)
 )
     menu.grid(row=0, column=0, sticky="nsew")
 
@@ -55,10 +58,10 @@ def crear_inicio(ventana, nombre):
     # Tarjeta de saldo
     saldo = ctk.CTkFrame(
         central,
-        fg_color="#E6F6F0",
+        fg_color=("#E6F6F0","#202022"),
         corner_radius=14,
         border_width=1,
-        border_color="#BDE5D5",
+        border_color=("#BDE5D5","#101014"),
         height=135
     )
     saldo.grid(row=1, column=0, sticky="ew", pady=(0, 10))
@@ -84,10 +87,10 @@ def crear_inicio(ventana, nombre):
     # Panel de últimas operaciones
     historial = ctk.CTkFrame(
         central,
-        fg_color="#FFFFFF",
+        fg_color=("#FFFFFF","#101014"),
         corner_radius=12,
         border_width=1,
-        border_color="#DCE5F2"
+        border_color=("#DCE5F2","#101014"),
     )
     historial.grid(row=3, column=0, sticky="nsew")
 
@@ -119,7 +122,10 @@ def crear_inicio(ventana, nombre):
     categorias = crear_panel_categorias(derecho)
     categorias.grid(row=0, column=0, sticky="nsew", pady=(0, 15))
 
-    reportes = crear_panel_reportes(derecho)
+    reportes = crear_panel_reportes(
+        derecho,
+        comando_estadisticas=lambda: abrir_estadisticas(ventana, gestor)
+    )
     reportes.grid(row=1, column=0, sticky="nsew")
 
     # Actualiza el historial de operaciones
@@ -136,7 +142,7 @@ def crear_inicio(ventana, nombre):
             ).pack(pady=25)
             return
 
-        for operacion in reversed(gestor.operaciones_registradas[-5:]):
+        for operacion in reversed(gestor.operaciones_registradas[-6:]):
             fila = ctk.CTkFrame(
                 contenedor_historial, fg_color="transparent"
             )
@@ -158,7 +164,7 @@ def crear_inicio(ventana, nombre):
                 color = (
                     "#269F73" if operacion["tipo"] == "Ingreso"
                     else "#D94B55"
-                ) if indice in (1, 3) else "#243B64"
+                ) if indice in (1, 3) else ("#243B64","#67678F")
 
                 crear_etiqueta(
                     fila, dato, tamaño=10, color=color
@@ -198,7 +204,7 @@ def crear_inicio(ventana, nombre):
     ).grid(row=0, column=1, sticky="ew", padx=(8, 0))
 
     # Barra inferior
-    barra = ctk.CTkFrame(ventana, height=28, fg_color="#EAF1FA")
+    barra = ctk.CTkFrame(ventana, height=28, fg_color=("#EAF1FA","#101014"), corner_radius=0)
     barra.pack(fill="x", side="bottom")
 
     crear_etiqueta(
