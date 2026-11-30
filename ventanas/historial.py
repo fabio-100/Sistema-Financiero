@@ -1,6 +1,28 @@
 
 import customtkinter as ctk
 
+import ctypes
+
+
+def aplicar_tema_barra(ventana):
+    if ctk.get_appearance_mode() == "Dark":
+        try:
+            ventana.update_idletasks()
+
+            DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+            valor = ctypes.c_int(1)
+
+            hwnd = ctypes.windll.user32.GetParent(ventana.winfo_id())
+
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_USE_IMMERSIVE_DARK_MODE,
+                ctypes.byref(valor),
+                ctypes.sizeof(valor)
+            )
+
+        except Exception as error:
+            print("Error al cambiar la barra:", error)
 
 def abrir_historial(ventana, gestor):
     historial = ctk.CTkToplevel(ventana)
@@ -17,6 +39,8 @@ def abrir_historial(ventana, gestor):
     historial.minsize(700, 450)
     
     historial.transient(ventana)
+
+    historial.after(1, lambda: aplicar_tema_barra(historial))
 
     # Título
     titulo = ctk.CTkLabel(

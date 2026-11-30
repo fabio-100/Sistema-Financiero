@@ -1,6 +1,29 @@
 
 import customtkinter as ctk
 
+import ctypes
+
+
+def aplicar_tema_barra(ventana):
+    if ctk.get_appearance_mode() == "Dark":
+        try:
+            ventana.update_idletasks()
+
+            DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+            valor = ctypes.c_int(1)
+
+            hwnd = ctypes.windll.user32.GetParent(ventana.winfo_id())
+
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_USE_IMMERSIVE_DARK_MODE,
+                ctypes.byref(valor),
+                ctypes.sizeof(valor)
+            )
+
+        except Exception as error:
+            print("Error al cambiar la barra:", error)
+
 
 def abrir_reportes(ventana, gestor):
     reportes = ctk.CTkToplevel(ventana)
@@ -16,6 +39,7 @@ def abrir_reportes(ventana, gestor):
     reportes.geometry(f"{ancho}x{alto}+{pos_x}+{pos_y}")
     reportes.minsize(550, 400)
     reportes.transient(ventana)
+    reportes.after(1, lambda: aplicar_tema_barra(reportes))
 
     titulo = ctk.CTkLabel(
         reportes,
