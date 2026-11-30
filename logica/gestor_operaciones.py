@@ -10,15 +10,20 @@ class GestorOperaciones:
         self.operaciones_registradas = []
         self.gastos_categoria = {}
 
+   
     # Registra un ingreso
-    def ingresar(self, monto):
+    def ingresar(self, monto, categoria="Otros"):
         if monto <= 0:
             return False, "El importe debe ser mayor que cero."
 
+        if not categoria:
+            categoria = "Otros"
+
         self.saldo_actual += monto
-        self.registrar_operacion("Ingreso", "Ingreso", monto)
+        self.registrar_operacion("Ingreso", categoria, monto)
 
         return True, ""
+
 
     # Registra un retiro
     def retirar(self, monto, categoria):

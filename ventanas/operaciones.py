@@ -1,8 +1,8 @@
+
 import customtkinter as ctk
 
 from tkinter import messagebox
 from componentes.atomos import crear_etiqueta
-
 
 
 # Formatea los importes en pesos argentinos
@@ -15,13 +15,13 @@ def abrir_dialogo(ventana, tipo, gestor, actualizar_pantalla):
 
     dialogo = ctk.CTkToplevel(ventana)
     dialogo.title(tipo + " dinero")
-    
+
     ancho = 380
-    alto = 300 if tipo == "Ingreso" else 370
+    alto = 370
 
     dialogo.geometry(f"{ancho}x{alto}")
     dialogo.resizable(False, False)
-    dialogo.configure(fg_color=("#F4F7FC","#101014"))
+    dialogo.configure(fg_color=("#F4F7FC", "#101014"))
     dialogo.transient(ventana)
 
     dialogo.update_idletasks()
@@ -49,30 +49,28 @@ def abrir_dialogo(ventana, tipo, gestor, actualizar_pantalla):
     )
     entrada_monto.pack(fill="x", padx=30, pady=(5, 15))
 
-    selector_categoria = None
+    # Selector de categorías para ingresos y retiros
+    crear_etiqueta(
+        dialogo, "Categoría:", tamaño=14
+    ).pack(anchor="w", padx=30)
 
-    if tipo == "Retiro":
-        crear_etiqueta(
-            dialogo, "Categoría:", tamaño=14
-        ).pack(anchor="w", padx=30)
+    selector_categoria = ctk.CTkOptionMenu(
+        dialogo,
+        values=[
+            "Seleccionar categoría",
+            "Comida",
+            "Servicios",
+            "Entretenimiento",
+            "Transporte",
+            "Salud",
+            "Educación",
+            "Otros"
+        ],
+        height=38
+    )
+    selector_categoria.pack(fill="x", padx=30, pady=(5, 15))
 
-        selector_categoria = ctk.CTkOptionMenu(
-            dialogo,
-            values=[
-                "Seleccionar categoría",
-                "Comida",
-                "Servicios",
-                "Entretenimiento",
-                "Transporte",
-                "Salud",
-                "Educación",
-                "Otros"
-            ],
-            height=38
-        )
-        selector_categoria.pack(fill="x", padx=30, pady=(5, 15))
-
-        selector_categoria.set("Seleccionar categoría")
+    selector_categoria.set("Seleccionar categoría")
 
     # Valida y confirma la operación
     def confirmar():
@@ -97,11 +95,16 @@ def abrir_dialogo(ventana, tipo, gestor, actualizar_pantalla):
             )
             return
 
+        categoria = selector_categoria.get()
+
         if tipo == "Ingreso":
-            correcto, error = gestor.ingresar(monto)
+
+            if categoria == "Seleccionar categoría":
+                categoria = "Otros"
+
+            correcto, error = gestor.ingresar(monto, categoria)
 
         else:
-            categoria = selector_categoria.get()
 
             if categoria == "Seleccionar categoría":
                 messagebox.showerror(
@@ -145,6 +148,7 @@ def abrir_dialogo(ventana, tipo, gestor, actualizar_pantalla):
         corner_radius=10
     ).pack(fill="x", padx=30)
 
-    dialogo.bind("<Return>",lambda evento: confirmar())
-    
+    dialogo.bind("<Return>", lambda evento: confirmar())
+
     entrada_monto.focus()
+
