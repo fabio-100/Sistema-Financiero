@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from logica.validaciones import validar_nombre
 
 from ventanas.inicio import crear_inicio
 
@@ -40,17 +41,19 @@ def iniciar_aplicacion(nombre):
     centrar_ventana(ventana_inicio, 1200, 650)
 
 
+
 # Solicita el nombre del usuario
 def solicitar_nombre():
-    nombre = entrada_nombre.get().strip()
+    nombre = entrada_nombre.get()
+    print("VALIDANDO:", repr(nombre))
 
-    if not nombre:
-        etiqueta_error.configure(
-            text="Por favor, ingresá tu nombre."
-        )
+    valido, mensaje = validar_nombre(nombre)
+
+    if not valido:
+        etiqueta_error.configure(text=mensaje)
         return
 
-    iniciar_aplicacion(nombre)
+    iniciar_aplicacion(" ".join(nombre.split()))
 
 
 # Ventana inicial
